@@ -12,8 +12,9 @@
 
 ALTER TABLE citas ADD COLUMN minutos_bloqueados integer;
 
--- Citas que ya existieran: se conserva exactamente lo que ocupaban (cambia nada de su comportamiento).
-UPDATE citas SET minutos_bloqueados = duracion_min;
+-- Citas que ya existieran: se conserva exactamente lo que ocupaban (no cambia su comportamiento).
+-- La columna acaba de crearse, asi que todas sus filas estan vacias: el WHERE las cubre a todas.
+UPDATE citas SET minutos_bloqueados = duracion_min WHERE minutos_bloqueados IS NULL;
 
 ALTER TABLE citas ALTER COLUMN minutos_bloqueados SET NOT NULL;
 
