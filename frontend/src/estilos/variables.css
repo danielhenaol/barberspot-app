@@ -1,0 +1,20 @@
+:root {
+  /* Paleta de barberia: tinta oscura, papel crema, laton y los colores del poste. */
+  --tinta: #1b1a17;
+  --papel: #f7f3ec;
+  --blanco: #ffffff;
+  --laton: #b5883a;
+  --laton-oscuro: #8a6422;
+  --rojo: #a8322d;
+  --azul: #20396b;
+  --borde: #ddd5c6;
+  --texto-suave: #5b564c;
+
+  --fuente-texto: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-titulos: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
+  --espacio: 1rem;
+  --radio: 10px;
+  /* Tamano minimo recomendado para elementos tactiles. */
+  --toque-minimo: 44px;
+}

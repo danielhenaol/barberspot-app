@@ -9,7 +9,7 @@ Funciona desde el celular y desde el computador, sin instalar nada.
 ## Estado
 
 - [x] Esqueleto del backend (Spring Boot, arquitectura hexagonal)
-- [ ] Frontend
+- [x] Esqueleto del frontend (React, pensado primero para celular)
 - [ ] Base de datos
 - [ ] Inicio de sesión y roles
 - [ ] Agendamiento de citas
@@ -20,7 +20,7 @@ Funciona desde el celular y desde el computador, sin instalar nada.
 | Parte | Tecnología |
 |---|---|
 | Backend | Java 21, Spring Boot 4, arquitectura hexagonal |
-| Frontend | React + Vite |
+| Frontend | React + Vite + TypeScript |
 | Base de datos | PostgreSQL |
 | Integración continua | GitHub Actions |
 
@@ -29,4 +29,5 @@ Funciona desde el celular y desde el computador, sin instalar nada.
 | Carpeta | Contenido |
 |---|---|
 | `backend/` | API REST |
+| `frontend/` | Aplicación web |
 | `.github/workflows/` | Integración continua |
