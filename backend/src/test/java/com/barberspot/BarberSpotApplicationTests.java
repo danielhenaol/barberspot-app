@@ -1,13 +1,13 @@
 package com.barberspot;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class BarberSpotApplicationTests {
+import com.barberspot.pruebas.BaseConPostgres;
+
+class BarberSpotApplicationTests extends BaseConPostgres {
 
     @Test
-    void elContextoDeSpringArranca() {
-        // Si la aplicacion no logra arrancar, esta prueba falla.
+    void elContextoDeSpringArrancaConLaBaseDeDatos() {
+        // Si la aplicacion no logra arrancar (o Flyway falla al migrar), esta prueba falla.
     }
 }
