@@ -1,0 +1,244 @@
+/* ---------- Encabezado y menu (celular primero) ---------- */
+.encabezado {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.encabezado-contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--toque-minimo);
+  color: var(--papel);
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.marca-poste {
+  width: 0.8rem;
+  height: 1.6rem;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--rojo) 0 4px,
+    var(--blanco) 4px 8px,
+    var(--azul) 8px 12px,
+    var(--blanco) 12px 16px
+  );
+}
+
+.boton-menu {
+  min-height: var(--toque-minimo);
+  min-width: var(--toque-minimo);
+  padding: 0 1rem;
+  border: 1px solid var(--laton);
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--papel);
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu {
+  display: none;
+  flex-basis: 100%;
+  flex-direction: column;
+  padding-bottom: 0.75rem;
+}
+
+.menu-abierto {
+  display: flex;
+}
+
+.enlace-menu {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 0.5rem;
+  border-radius: var(--radio);
+  color: var(--papel);
+  text-decoration: none;
+}
+
+.enlace-menu:hover,
+.enlace-menu.active {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--laton);
+}
+
+.cinta-poste {
+  height: 6px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--rojo) 0 12px,
+    var(--blanco) 12px 24px,
+    var(--azul) 24px 36px,
+    var(--blanco) 36px 48px
+  );
+}
+
+/* En pantallas amplias el menu queda siempre visible, en una sola fila. */
+@media (min-width: 48rem) {
+  .boton-menu {
+    display: none;
+  }
+
+  .menu {
+    display: flex;
+    flex-basis: auto;
+    flex-direction: row;
+    gap: 0.25rem;
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque-minimo);
+  padding: 0 1.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radio);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boton-principal {
+  background: var(--laton);
+  color: var(--tinta);
+}
+
+.boton-principal:hover {
+  background: var(--laton-oscuro);
+  color: var(--blanco);
+}
+
+.boton-secundario {
+  background: transparent;
+  border-color: var(--tinta);
+  color: var(--tinta);
+}
+
+.boton-secundario:hover {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+/* ---------- Avisos ---------- */
+.aviso {
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-left: 5px solid;
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+
+.aviso p:last-child {
+  margin-bottom: 0;
+}
+
+.aviso-espera {
+  border-color: var(--laton);
+}
+
+.aviso-error {
+  border-color: var(--rojo);
+}
+
+/* ---------- Inicio ---------- */
+.portada {
+  padding-block: 1.5rem 2.5rem;
+}
+
+.portada p {
+  max-width: 34rem;
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+}
+
+.pasos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1rem 1rem 3.5rem;
+  position: relative;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--papel);
+  font-weight: 700;
+}
+
+@media (min-width: 48rem) {
+  .pasos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Formularios y tablas (se usan en las siguientes ramas) ---------- */
+/* Los campos se apilan en celular y se reparten en columnas en pantallas amplias. */
+.formulario {
+  display: grid;
+  gap: 1rem;
+}
+
+.formulario input,
+.formulario select {
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: 0 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font: inherit;
+}
+
+@media (min-width: 48rem) {
+  .formulario {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Las tablas anchas se desplazan de lado dentro de este contenedor en el celular. */
+.tabla-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
