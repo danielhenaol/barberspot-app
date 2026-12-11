@@ -23,3 +23,30 @@ jobs:
 
       - name: Compilar y ejecutar pruebas
         run: mvn -B -ntp -f backend/pom.xml verify
+
+  frontend:
+    name: frontend (revisar, probar y compilar)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar codigo
+        run: npm run lint
+
+      - name: Pruebas
+        run: npm test
+
+      - name: Compilar
+        run: npm run build
