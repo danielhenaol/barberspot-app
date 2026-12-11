@@ -38,16 +38,20 @@ ON CONFLICT DO NOTHING;
 
 -- Historial de citas de las últimas semanas para que los reportes tengan datos desde el primer día.
 -- El precio y la duración se copian del servicio (foto del momento de la reserva).
-INSERT INTO citas (id, cliente_id, barbero_id, servicio_id, inicio, fin, estado, precio_cop, duracion_min, cancelada_en)
+INSERT INTO citas (id, cliente_id, barbero_id, servicio_id, inicio, fin, estado, precio_cop, duracion_min,
+                   minutos_bloqueados, cancelada_en)
 SELECT x.id, x.cliente, x.barbero, x.servicio, x.inicio,
-       x.inicio + x.duracion * INTERVAL '1 minute',
-       x.estado, x.precio, x.duracion,
+       x.inicio + x.bloqueados * INTERVAL '1 minute',
+       x.estado, x.precio, x.duracion, x.bloqueados,
        CASE WHEN x.estado = 'CANCELADA' THEN x.inicio - INTERVAL '1 day' END
 FROM (
     SELECT v.id::uuid AS id, v.cliente::uuid AS cliente, v.barbero::uuid AS barbero, s.id AS servicio,
            (date_trunc('day', now() AT TIME ZONE 'America/Bogota') - v.dias_atras * INTERVAL '1 day' + v.hora::time)
                AT TIME ZONE 'America/Bogota' AS inicio,
-           s.duracion_min AS duracion, s.precio_cop AS precio, v.estado
+           s.duracion_min AS duracion,
+           -- Se bloquea la agenda en intervalos completos de 30 minutos: 45 min -> 60 min.
+           ((s.duracion_min + 29) / 30) * 30 AS bloqueados,
+           s.precio_cop AS precio, v.estado
     FROM (VALUES
         ('20000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 21, '10:00', 'FINALIZADA'),
         ('20000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', 21, '11:00', 'FINALIZADA'),

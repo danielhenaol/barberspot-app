@@ -49,7 +49,8 @@ erDiagram
         timestamptz fin
         text estado "AGENDADA, FINALIZADA, CANCELADA o NO_ASISTIO"
         int precio_cop "foto del precio al reservar"
-        int duracion_min "foto de la duracion al reservar"
+        int duracion_min "lo que dura el servicio (foto al reservar)"
+        int minutos_bloqueados "lo que ocupa en la agenda"
     }
     PARAMETROS {
         text clave PK
@@ -63,6 +64,7 @@ erDiagram
 |---|---|
 | Un barbero nunca tiene dos citas a la vez | `EXCLUDE USING gist` sobre `(barbero_id, tstzrange(inicio, fin))`, ignorando las canceladas. Funciona aunque dos personas reserven en el mismo milisegundo. |
 | Una cita que termina a las 10:30 no choca con otra que empieza a las 10:30 | El rango es `[inicio, fin)` (el fin no cuenta). |
+| Un servicio ocupa la agenda en bloques completos: corte con barba (45 min) a las 10:00 bloquea hasta las 11:00 | `duracion_min` (real) y `minutos_bloqueados` (60); `fin` marca el fin del tiempo bloqueado. El intervalo es el parámetro `minutos_intervalo_agenda` (30). |
 | El precio cobrado no cambia si luego se cambia el precio del servicio | `citas.precio_cop` es una foto del precio al reservar. |
 | Un cliente no existe sin aceptar el tratamiento de datos (Ley 1581) | `CHECK` en `usuarios`. |
 | Dos bloques del horario de un barbero no se traslapan | `EXCLUDE USING gist` en `horarios_barbero`. |
