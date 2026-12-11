@@ -29,7 +29,7 @@ class MigracionesTest extends BaseConPostgres {
                      "SELECT count(*) FILTER (WHERE NOT success), count(*) FROM flyway_schema_history")) {
             filas.next();
             assertThat(filas.getInt(1)).as("migraciones fallidas").isZero();
-            assertThat(filas.getInt(2)).as("migraciones aplicadas (V1..V4 y los datos demo)").isGreaterThanOrEqualTo(5);
+            assertThat(filas.getInt(2)).as("migraciones aplicadas (V1..V5 y los datos demo)").isGreaterThanOrEqualTo(6);
         }
     }
 
@@ -97,6 +97,9 @@ class MigracionesTest extends BaseConPostgres {
         assertThat(contar("SELECT count(*) FROM usuarios WHERE rol = 'CLIENTE'")).isGreaterThanOrEqualTo(2);
         assertThat(contar("SELECT count(*) FROM servicios")).isGreaterThanOrEqualTo(4);
         assertThat(contar("SELECT count(*) FROM citas WHERE estado = 'FINALIZADA'")).isGreaterThanOrEqualTo(10);
+        // La agenda se bloquea en intervalos completos de 30 minutos (45 -> 60).
+        assertThat(contar("SELECT count(*) FROM citas WHERE minutos_bloqueados % 30 <> 0")).isZero();
+        assertThat(contar("SELECT count(*) FROM citas WHERE minutos_bloqueados > duracion_min")).isGreaterThanOrEqualTo(1);
     }
 
     private int contar(String sql) {

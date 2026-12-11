@@ -165,7 +165,39 @@ class CitasSinTraslapeTest extends BaseConPostgres {
         UUID servicio = crearServicio(30, 25000);
 
         DataAccessException error = assertThrows(DataAccessException.class,
-                () -> insertarCitaConFin(barbero, cliente, servicio, DIEZ, DIEZ.plusMinutes(45), 30, "AGENDADA"));
+                () -> insertarCitaConFin(barbero, cliente, servicio, DIEZ, DIEZ.plusMinutes(45), 30, 30, "AGENDADA"));
+
+        assertThat(codigoSql(error)).isEqualTo(CHEQUEO_VIOLADO);
+    }
+
+    @Test
+    void unServicioDe45MinutosBloqueaLaAgendaHastaCompletarLaHora() {
+        UUID barbero = crearBarbero();
+        UUID cliente = crearCliente();
+        UUID corteConBarba = crearServicio(45, 35000);
+        UUID corte = crearServicio(30, 25000);
+        // Cita de 10:00: dura 45 minutos pero bloquea hasta las 11:00.
+        insertarCitaConBloqueo(barbero, cliente, corteConBarba, DIEZ, 45, 60, "AGENDADA");
+
+        DataAccessException aLasDiezYMedia = assertThrows(DataAccessException.class,
+                () -> insertarCita(barbero, cliente, corte, DIEZ.plusMinutes(30), 30, "AGENDADA"));
+        DataAccessException aLasDiezYCuarenta = assertThrows(DataAccessException.class,
+                () -> insertarCita(barbero, cliente, corte, DIEZ.plusMinutes(45), 30, "AGENDADA"));
+        insertarCita(barbero, cliente, corte, DIEZ.plusMinutes(60), 30, "AGENDADA");
+
+        assertThat(codigoSql(aLasDiezYMedia)).isEqualTo(TRASLAPE);
+        assertThat(codigoSql(aLasDiezYCuarenta)).isEqualTo(TRASLAPE);
+        assertThat(contarCitas(barbero)).isEqualTo(2);
+    }
+
+    @Test
+    void rechazaUnBloqueoMenorQueLaDuracionDelServicio() {
+        UUID barbero = crearBarbero();
+        UUID cliente = crearCliente();
+        UUID servicio = crearServicio(45, 35000);
+
+        DataAccessException error = assertThrows(DataAccessException.class,
+                () -> insertarCitaConBloqueo(barbero, cliente, servicio, DIEZ, 45, 30, "AGENDADA"));
 
         assertThat(codigoSql(error)).isEqualTo(CHEQUEO_VIOLADO);
     }
@@ -206,18 +238,26 @@ class CitasSinTraslapeTest extends BaseConPostgres {
         return id;
     }
 
+    /** Cita cuyo bloqueo en la agenda es igual a la duracion del servicio. */
     private UUID insertarCita(UUID barbero, UUID cliente, UUID servicio, OffsetDateTime inicio,
                               int duracionMin, String estado) {
-        return insertarCitaConFin(barbero, cliente, servicio, inicio, inicio.plusMinutes(duracionMin), duracionMin, estado);
+        return insertarCitaConBloqueo(barbero, cliente, servicio, inicio, duracionMin, duracionMin, estado);
+    }
+
+    /** Cita que dura duracionMin pero bloquea bloqueadosMin en la agenda (por ejemplo 45 y 60). */
+    private UUID insertarCitaConBloqueo(UUID barbero, UUID cliente, UUID servicio, OffsetDateTime inicio,
+                                        int duracionMin, int bloqueadosMin, String estado) {
+        return insertarCitaConFin(barbero, cliente, servicio, inicio, inicio.plusMinutes(bloqueadosMin),
+                duracionMin, bloqueadosMin, estado);
     }
 
     private UUID insertarCitaConFin(UUID barbero, UUID cliente, UUID servicio, OffsetDateTime inicio,
-                                    OffsetDateTime fin, int duracionMin, String estado) {
+                                    OffsetDateTime fin, int duracionMin, int bloqueadosMin, String estado) {
         UUID id = UUID.randomUUID();
         jdbc.update("INSERT INTO citas (id, cliente_id, barbero_id, servicio_id, inicio, fin, estado, "
-                + "precio_cop, duracion_min, cancelada_en) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, 25000, ?, CASE WHEN ?::text = 'CANCELADA' THEN now() END)",
-                id, cliente, barbero, servicio, inicio, fin, estado, duracionMin, estado);
+                + "precio_cop, duracion_min, minutos_bloqueados, cancelada_en) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, 25000, ?, ?, CASE WHEN ?::text = 'CANCELADA' THEN now() END)",
+                id, cliente, barbero, servicio, inicio, fin, estado, duracionMin, bloqueadosMin, estado);
         return id;
     }
 
